@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>E-Commerce Portal</title>
+  <style>
+    body { font-family: Arial; margin: 0; padding: 0; background: #f4f4f4; }
+    nav { background: #222; padding: 15px; display: flex; gap: 20px; }
+    nav a { color: white; text-decoration: none; font-weight: bold; }
+    nav a:hover { color: orange; }
+
+    section { padding: 20px; display: none; }
+    h2 { margin-top: 0; }
+
+    .products { display: flex; gap: 20px; flex-wrap: wrap; }
+    .card { padding: 20px; border: 1px solid #ddd; background: white; width: 200px; border-radius: 8px; }
+    form input, form textarea, form button {
+      display: block; width: 300px; padding: 10px; margin: 10px 0;
+    }
+
+    table { border-collapse: collapse; width: 100%; }
+    table, th, td { border: 1px solid black; padding: 10px; }
+  </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION MENU -->
+<nav>
+  <a href="#" onclick="show('home')">Home</a>
+  <a href="#" onclick="show('products')">Products</a>
+  <a href="#" onclick="show('wishlist')">Wishlist</a>
+  <a href="#" onclick="show('orders')">Orders</a>
+  <a href="#" onclick="show('reviews')">Reviews</a>
+  <a href="#" onclick="show('contact')">Contact Us</a>
+  <a href="#" onclick="show('about')">About Us</a>
+  <a href="#" onclick="show('login')">Login</a>
+  <a href="#" onclick="show('register')">Register</a>
+  <a href="#" onclick="show('report')">Reports</a>
+</nav>
+
+<!-- HOME -->
+<section id="home" style="display:block;">
+  <h2>Welcome to My E-Commerce Portal</h2>
+  <p>Shop products, add to wishlist, track orders & more!</p>
+</section>
+
+<!-- PRODUCT ITEMS -->
+<section id="products">
+  <h2>Products</h2>
+  <div id="product-list" class="products"></div>
+</section>
+
+<!-- WISHLIST -->
+<section id="wishlist">
+  <h2>My Wishlist</h2>
+  <ul id="wishlistItems"></ul>
+</section>
+
+<!-- ORDERS -->
+<section id="orders">
+  <h2>My Orders</h2>
+  <table>
+    <tr><th>Product</th><th>Price</th><th>Status</th></tr>
+    <tr><td>Headphones</td><td>₹1200</td><td>Delivered</td></tr>
+    <tr><td>Laptop</td><td>₹55000</td><td>Pending</td></tr>
+  </table>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <h2>Comments & Reviews</h2>
+  <form id="reviewForm">
+    <input type="text" id="reviewName" placeholder="Your Name" required>
+    <textarea id="reviewText" placeholder="Write a review..." required></textarea>
+    <button type="submit">Submit Review</button>
+  </form>
+  <div id="reviewsList"></div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2>Contact Us</h2>
+  <form id="contactForm">
+    <input type="text" placeholder="Your Name" required>
+    <input type="email" placeholder="Email" required>
+    <textarea placeholder="Your Message" required></textarea>
+    <button type="submit">Send</button>
+  </form>
+</section>
+
+<!-- ABOUT US -->
+<section id="about">
+  <h2>About Us</h2>
+  <p>This is a simple demo E-commerce website developed as a project.</p>
+</section>
+
+<!-- LOGIN -->
+<section id="login">
+  <h2>Login</h2>
+  <form id="loginForm">
+    <input type="email" id="loginEmail" placeholder="Email" required>
+    <input type="password" id="loginPass" placeholder="Password" required>
+    <button type="submit">Login</button>
+  </form>
+</section>
+
+<!-- REGISTER -->
+<section id="register">
+  <h2>User Registration</h2>
+  <form id="regForm">
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="pass" placeholder="Password" required minlength="6">
+    <input type="password" id="cpass" placeholder="Confirm Password" required>
+    <button type="submit">Register</button>
+  </form>
+</section>
+
+<!-- REPORT -->
+<section id="report">
+  <h2>Reporting Dashboard</h2>
+  <p><b>Total Orders:</b> 12</p>
+  <p><b>Pending Orders:</b> 3</p>
+  <p><b>Total Revenue:</b> ₹1,25,000+</p>
+
+  <h3>Sales Chart</h3>
+  <canvas id="chart" width="300" height="200" style="background:#fff;"></canvas>
+</section>
+
+<script>
+// PAGE SHOW FUNCTION
+function show(page) {
+  document.querySelectorAll("section").forEach(sec => sec.style.display = "none");
+  document.getElementById(page).style.display = "block";
+}
+
+/* --------------------------
+   PRODUCT LIST
+----------------------------*/
+const products = [
+  { id: 1, name: "Smartphone", price: 15000 },
+  { id: 2, name: "Laptop", price: 55000 },
+  { id: 3, name: "Headphones", price: 1200 }
+];
+
+let wishlist = [];
+
+const productDiv = document.getElementById("product-list");
+
+if (productDiv) {
+  productDiv.innerHTML = products.map(p => `
+    <div class="card">
+      <h3>${p.name}</h3>
+      <p>Price: ₹${p.price}</p>
+      <button onclick="addToWishlist(${p.id})">Add to Wishlist</button>
+    </div>
+  `).join("");
+}
+
+function addToWishlist(id) {
+  const product = products.find(p => p.id === id);
+  wishlist.push(product.name);
+  updateWishlist();
+  alert(product.name + " added to wishlist!");
+}
+
+function updateWishlist() {
+  document.getElementById("wishlistItems").innerHTML =
+    wishlist.map(item => `<li>${item}</li>`).join("");
+}
+
+/* --------------------------
+   REVIEWS SECTION
+----------------------------*/
+const reviewForm = document.getElementById("reviewForm");
+const reviewsList = document.getElementById("reviewsList");
+
+if (reviewForm) {
+  reviewForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    let name = document.getElementById("reviewName").value;
+    let text = document.getElementById("reviewText").value;
+
+    reviewsList.innerHTML += `<p><b>${name}:</b> ${text}</p>`;
+    reviewForm.reset();
+  });
+}
+
+/* --------------------------
+   LOGIN VALIDATION
+----------------------------*/
+const loginForm = document.getElementById("loginForm");
+if (loginForm) {
+  loginForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    alert("Login Successful!");
+  });
+}
+
+/* --------------------------
+   REGISTRATION VALIDATION
+----------------------------*/
+const regForm = document.getElementById("regForm");
+if (regForm) {
+  regForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    let pass = document.getElementById("pass").value;
+    let cpass = document.getElementById("cpass").value;
+    if (pass !== cpass) {
+      alert("Passwords do not match!");
+      return;
+    }
+    alert("Registration Successful!");
+    regForm.reset();
+  });
+}
+
+/* --------------------------
+   CONTACT FORM
+----------------------------*/
+const contactForm = document.getElementById("contactForm");
+if (contactForm) {
+  contactForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    alert("Your message has been submitted!");
+    contactForm.reset();
+  });
+}
+
+/* --------------------------
+   SIMPLE SALES CHART
+----------------------------*/
+let ctx = document.getElementById("chart").getContext("2d");
+ctx.fillStyle = "grey";
+ctx.fillRect(20, 150, 40, -100); // Jan
+ctx.fillRect(80, 150, 40, -50);  // Feb
+ctx.fillRect(140, 150, 40, -70); // Mar
+</script>
+
+</body>
+</html>
